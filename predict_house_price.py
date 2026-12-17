@@ -85,9 +85,9 @@ def train_and_save_model():
             max_depth=16, min_samples_leaf=4, random_state=42
         ),
         "Random Forest": RandomForestRegressor(
-            n_estimators=150,
-            max_depth=20,
-            min_samples_leaf=3,
+            n_estimators=80,
+            max_depth=15,
+            min_samples_leaf=4,
             n_jobs=-1,
             random_state=42,
         ),
