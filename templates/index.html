@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateVal | Premium House Price Predictor</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c9985b;
+            --primary-light: #e3b778;
+            --primary-hover: #b4854f;
+            --bg-color: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.88);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border: rgba(201, 152, 91, 0.32);
+            --success: #10b981;
+            --danger: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.92)),
+                              url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .navbar {
+            position: absolute;
+            top: 1.75rem;
+            left: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 860px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.75rem;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.7s ease-out forwards;
+            opacity: 0;
+            transform: translateY(18px);
+            margin-top: 2.75rem;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.25rem;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.7rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .header h1 span {
+            color: var(--primary);
+            font-style: italic;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            font-weight: 300;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.35rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--primary);
+            margin-left: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.88rem 1rem;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(203, 213, 225, 0.45);
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(201, 152, 91, 0.18);
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        select option {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .btn-predict {
+            flex: 1;
+            padding: 1.15rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--bg-color);
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            box-shadow: 0 10px 18px -4px rgba(201, 152, 91, 0.35);
+        }
+
+        .btn-predict:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 25px -5px rgba(201, 152, 91, 0.45);
+        }
+
+        .btn-predict:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            padding: 1.15rem 1.4rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+            background: rgba(201, 152, 91, 0.1);
+        }
+
+        .error-banner {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 8px;
+            color: #fecaca;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 1.75rem;
+            color: var(--primary);
+            font-style: italic;
+            letter-spacing: 0.4px;
+        }
+
+        .result-container {
+            margin-top: 1.75rem;
+            padding: 2.25rem 2rem;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.45s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        .result-title {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .result-price {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.1rem, 5vw, 3.3rem);
+            font-weight: 600;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(201, 152, 91, 0.2);
+            word-break: break-word;
+        }
+
+        .result-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .meta-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(201, 152, 91, 0.24);
+            border-radius: 999px;
+            padding: 0.4rem 0.95rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .meta-pill strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Bottom corner widgets on wide desktop */
+        .bottom-widgets {
+            display: contents;
+        }
+
+        /* Market Current Rate Widget */
+        .rates-widget {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.35rem;
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.9s ease-out forwards;
+            opacity: 0;
+            z-index: 100;
+            width: 260px;
+        }
+
+        .rates-title {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            font-size: 1.08rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.45rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rates-hint {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .rates-list {
+            list-style: none;
+            font-size: 0.9rem;
+            max-height: 155px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        /* Custom Scrollbar for rates list */
+        .rates-list::-webkit-scrollbar { width: 6px; }
+        .rates-list::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 4px; }
+        .rates-list::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        .rates-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.32rem 0.45rem;
+            margin-bottom: 0.25rem;
+            border-radius: 6px;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .rates-list li:hover,
+        .rates-list li.active-city {
+            background: rgba(201, 152, 91, 0.16);
+        }
+
+        .rates-list span.city-name {
+            color: var(--text-main);
+        }
+
+        .rates-list span.city-rate {
+            color: var(--success);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Dataset Button Widget */
+        .dataset-widget {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            animation: fadeIn 0.9s ease-out forwards;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .dataset-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.45rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.6);
+            transition: all 0.25s ease;
+        }
+
+        .dataset-btn:hover {
+            background: var(--primary);
+            color: var(--bg-color);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 30px -5px rgba(201, 152, 91, 0.4);
+        }
+
+        /* Laptop / Tablet screens where side corners would overlap the central card */
+        @media (max-width: 1420px), (max-height: 760px) {
+            body {
+                justify-content: flex-start;
+                padding-top: 1.5rem;
+                padding-bottom: 2.5rem;
+            }
+
+            .navbar {
+                position: static;
+                margin-bottom: 1rem;
+                justify-content: center;
+            }
+
+            .container {
+                margin-top: 0;
+            }
+
+            .bottom-widgets {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1.25rem;
+                width: 100%;
+                max-width: 860px;
+                margin-top: 1.5rem;
+            }
+
+            .dataset-widget {
+                position: static;
+                flex: 1 1 240px;
+            }
+
+            .dataset-btn {
+                width: 100%;
+                padding: 1.1rem 1.4rem;
+            }
+
+            .rates-widget {
+                position: static;
+                flex: 1 1 300px;
+                width: auto;
+            }
+        }
+
+        /* Mobile Friendly Layout */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+                background-attachment: scroll; /* Prevents mobile background jitter */
+            }
+
+            .brand-logo {
+                font-size: 1.55rem;
+            }
+
+            .container {
+                padding: 1.5rem 1.25rem;
+                border-radius: 12px;
+            }
+
+            .header {
+                margin-bottom: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.9rem;
+            }
+
+            .header p {
+                font-size: 0.92rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            input, select {
+                font-size: 16px; /* Prevents iOS Safari zoom on input focus */
+                padding: 0.85rem 0.95rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+                margin-top: 0.75rem;
+            }
+
+            .btn-predict, .btn-reset {
+                width: 100%;
+            }
+
+            .result-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .bottom-widgets {
+                flex-direction: column;
+                gap: 1rem;
+                margin-top: 1.25rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .rates-widget, .dataset-widget {
+                width: 100%;
+                flex: none;
+            }
+
+            .rates-list {
+                max-height: 190px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand-logo">EstateVal</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Property <span>Valuation</span> Engine</h1>
+            <p>Precise real estate estimates powered by Aashish</p>
+        </div>
+
+        <form id="prediction-form">
+            <div class="form-grid">
+
+                <div class="input-group">
+                    <label for="city">Location / City</label>
+                    <select id="city" name="city" required>
+                        <option value="" disabled selected>Choose a city...</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}">{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="property_type">Property Type</label>
+                    <select id="property_type" name="property_type" required>
+                        <option value="" disabled selected>Choose property type...</option>
+                        <option value="Apartment">Luxury Apartment</option>
+                        <option value="Independent House">Independent House</option>
+                        <option value="Villa">Premium Villa</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="bhk">Bedrooms (BHK)</label>
+                    <input type="number" id="bhk" name="bhk" min="1" max="15" inputmode="numeric" placeholder="e.g. 3" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="size_sqft">Total Area (Sq.Ft)</label>
+                    <input type="number" id="size_sqft" name="size_sqft" min="100" max="50000" inputmode="numeric" placeholder="e.g. 1500" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="bathrooms">Bathrooms</label>
+                    <input type="number" id="bathrooms" name="bathrooms" min="1" max="15" inputmode="numeric" placeholder="e.g. 2" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="floors">Floor Level / Total Floors</label>
+                    <input type="number" id="floors" name="floors" min="1" max="100" inputmode="numeric" placeholder="e.g. 5" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="age_years">Age of Property (Years)</label>
+                    <input type="number" id="age_years" name="age_years" min="0" max="150" inputmode="numeric" placeholder="e.g. 2" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="furnishing">Furnishing Status</label>
+                    <select id="furnishing" name="furnishing" required>
+                        <option value="" disabled selected>Choose furnishing...</option>
+                        <option value="Unfurnished">Unfurnished</option>
+                        <option value="Semi-furnished">Semi-furnished</option>
+                        <option value="Fully-furnished">Fully-furnished</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="parking">Reserved Parking</label>
+                    <select id="parking" name="parking" required>
+                        <option value="" disabled selected>Choose parking...</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-predict">Calculate Estimate</button>
+                    <button type="button" class="btn-reset" id="reset-btn">Reset</button>
+                </div>
+            </div>
+        </form>
+
+        <div class="error-banner" id="error-banner" role="alert"></div>
+        <div class="loading" id="loading">Analyzing local market trends...</div>
+
+        <div class="result-container" id="result-container">
+            <div class="result-title">Estimated Market Value</div>
+            <div class="result-price" id="predicted-price">₹ 0</div>
+            <div class="result-meta">
+                <span class="meta-pill" id="short-price-pill"></span>
+                <span class="meta-pill" id="sqft-rate-pill"></span>
+                <span class="meta-pill" id="range-pill"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-widgets">
+        <!-- Dataset View Widget -->
+        <div class="dataset-widget">
+            <a href="/dataset" class="dataset-btn">
+                View Cleaned Dataset &rarr;
+            </a>
+        </div>
+
+        <!-- Market Current Rate Widget -->
+        <div class="rates-widget">
+            <div class="rates-title">
+                <span>Market Current Rate</span>
+                <span class="rates-hint">Tap city</span>
+            </div>
+            <ul class="rates-list" id="rates-list">
+                {% for item in market_rates %}
+                <li data-city="{{ item.city }}" title="Select {{ item.city }}">
+                    <span class="city-name">{{ item.city }}</span>
+                    <span class="city-rate">₹ {{ item.formatted_rate }}/sq.ft</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('prediction-form');
+        const citySelect = document.getElementById('city');
+        const rateItems = document.querySelectorAll('#rates-list li');
+        const errorBanner = document.getElementById('error-banner');
+        const loading = document.getElementById('loading');
+        const resultContainer = document.getElementById('result-container');
+        const priceElement = document.getElementById('predicted-price');
+        const shortPricePill = document.getElementById('short-price-pill');
+        const sqftRatePill = document.getElementById('sqft-rate-pill');
+        const rangePill = document.getElementById('range-pill');
+        const resetBtn = document.getElementById('reset-btn');
+        const submitBtn = document.querySelector('.btn-predict');
+
+        function syncRateHighlight() {
+            const selected = citySelect.value;
+            rateItems.forEach((item) => {
+                item.classList.toggle('active-city', item.dataset.city === selected);
+            });
+        }
+
+        rateItems.forEach((item) => {
+            item.addEventListener('click', () => {
+                citySelect.value = item.dataset.city;
+                syncRateHighlight();
+                citySelect.focus();
+            });
+        });
+
+        citySelect.addEventListener('change', syncRateHighlight);
+
+        resetBtn.addEventListener('click', () => {
+            form.reset();
+            syncRateHighlight();
+            errorBanner.style.display = 'none';
+            resultContainer.style.display = 'none';
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            submitBtn.style.opacity = '0.55';
+            submitBtn.disabled = true;
+            errorBanner.style.display = 'none';
+            resultContainer.style.display = 'none';
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    priceElement.textContent = data.price;
+                    shortPricePill.innerHTML = 'Approx: <strong>' + data.short_price + '</strong>';
+                    sqftRatePill.innerHTML = 'Rate: <strong>' + data.price_per_sqft + '</strong>';
+                    rangePill.innerHTML = 'Range: <strong>' + data.range_low + ' – ' + data.range_high + '</strong>';
+                    resultContainer.style.display = 'block';
+                    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    errorBanner.textContent = data.error || 'Could not calculate estimate.';
+                    errorBanner.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                errorBanner.textContent = 'Unable to connect to the server. Please verify the app is running.';
+                errorBanner.style.display = 'block';
+            } finally {
+                submitBtn.style.opacity = '1';
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

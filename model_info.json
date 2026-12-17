@@ -1,0 +1,8 @@
+{
+  "best_model": "Random Forest",
+  "r2_score": 0.9891,
+  "mae": 1004375.49,
+  "rmse": 1549606.88,
+  "records": 15000,
+  "missing_values_handled": 45
+}
